@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prescreve — Protótipo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #4a7c6f;
+    --sage-light: #6a9e8f;
+    --sage-pale: #e8f2ef;
+    --cream: #faf8f4;
+    --warm-white: #ffffff;
+    --charcoal: #1a1a1a;
+    --mid: #5a5a5a;
+    --light: #9a9a9a;
+    --border: #e8e4df;
+    --accent: #c17f3e;
+    --accent-light: #f5e8d6;
+    --red-soft: #e05555;
+    --blue-soft: #4a7ab5;
+    --blue-pale: #e8f0f9;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f0ede8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+
+  /* NAV */
+  .nav {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+  }
+
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--sage);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    background: rgba(255,255,255,0.6);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px;
+  }
+
+  .nav-tab {
+    padding: 8px 18px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--mid);
+    transition: all 0.2s;
+  }
+
+  .nav-tab.active {
+    background: var(--sage);
+    color: white;
+  }
+
+  .nav-tab:hover:not(.active) { background: var(--sage-pale); color: var(--sage); }
+
+  /* SCREEN AREA */
+  .screen-area {
+    width: 100%;
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* PHONE MOCKUP */
+  .phone-wrap {
+    display: flex;
+    gap: 48px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .phone {
+    width: 320px;
+    min-height: 620px;
+    background: var(--warm-white);
+    border-radius: 36px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.12), 0 4px 16px rgba(0,0,0,0.06);
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+    border: 8px solid #1a1a1a;
+  }
+
+  .phone-notch {
+    width: 100px;
+    height: 24px;
+    background: #1a1a1a;
+    border-radius: 0 0 16px 16px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 10;
+  }
+
+  .phone-content {
+    padding: 20px 20px 28px;
+    height: calc(100% - 24px);
+    overflow-y: auto;
+  }
+
+  /* DESKTOP MOCKUP */
+  .desktop {
+    background: var(--warm-white);
+    border-radius: 16px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.1);
+    overflow: hidden;
+    width: 100%;
+    max-width: 680px;
+  }
+
+  .desktop-bar {
+    background: #f0ede8;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+
+  .url-bar {
+    flex: 1;
+    background: white;
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: var(--light);
+    margin: 0 8px;
+  }
+
+  .desktop-content { padding: 32px; }
+
+  /* DESCRIPTION PANEL */
+  .desc-panel {
+    max-width: 260px;
+  }
+
+  .screen-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 12px;
+  }
+
+  .screen-title {
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--charcoal);
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  .screen-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--mid);
+    margin-bottom: 24px;
+  }
+
+  .feature-list { list-style: none; }
+  .feature-list li {
+    font-size: 13px;
+    color: var(--mid);
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+
+  .feature-list li:last-child { border-bottom: none; }
+
+  .fi {
+    width: 18px;
+    height: 18px;
+    background: var(--sage-pale);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 9px;
+  }
+
+  /* NAVIGATION ARROWS */
+  .screen-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 40px;
+  }
+
+  .screen-nav button {
+    padding: 12px 28px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-prev {
+    background: white;
+    color: var(--mid);
+    border: 1px solid var(--border) !important;
+  }
+
+  .btn-next {
+    background: var(--sage);
+    color: white;
+  }
+
+  .btn-prev:hover { background: var(--sage-pale); }
+  .btn-next:hover { background: var(--sage-light); }
+
+  .screen-counter {
+    font-size: 13px;
+    color: var(--light);
+    font-weight: 500;
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    width: 100%;
+    max-width: 960px;
+    margin-bottom: 32px;
+  }
+
+  .progress-steps {
+    display: flex;
+    gap: 0;
+    position: relative;
+  }
+
+  .progress-steps::before {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+  }
+
+  .step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--light);
+    transition: all 0.2s;
+  }
+
+  .step.active .step-dot {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: white;
+  }
+
+  .step.done .step-dot {
+    background: var(--sage-pale);
+    border-color: var(--sage);
+    color: var(--sage);
+  }
+
+  .step-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--light);
+    text-align: center;
+    line-height: 1.3;
+    letter-spacing: 0.3px;
+  }
+
+  .step.active .step-label { color: var(--sage); }
+  .step.done .step-label { color: var(--sage); }
+
+  /* ===== PHONE SCREEN COMPONENTS ===== */
+
+  .ph-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .ph-logo {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--sage);
+  }
+
+  .ph-avatar {
+    width: 32px;
+    height: 32px;
+    background: var(--sage-pale);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+
+  .ph-greeting {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--charcoal);
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+
+  .ph-sub {
+    font-size: 12px;
+    color: var(--light);
+    margin-bottom: 20px;
+  }
+
+  .ph-search {
+    background: var(--sage-pale);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    border: 1.5px solid transparent;
+  }
+
+  .ph-search-icon { font-size: 14px; color: var(--sage); }
+
+  .ph-search-text {
+    font-size: 13px;
+    color: var(--sage);
+    font-weight: 500;
+  }
+
+  .ph-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--light);
+    margin-bottom: 10px;
+  }
+
+  .ph-card {
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .ph-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .ph-card-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--charcoal);
+  }
+
+  .ph-card-badge {
+    font-size: 9px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 100px;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-green { background: #d4edda; color: #2d7a47; }
+  .badge-orange { background: var(--accent-light); color: var(--accent); }
+  .badge-blue { background: var(--blue-pale); color: var(--blue-soft); }
+
+  .ph-card-detail {
+    font-size: 11px;
+    color: var(--mid);
+    line-height: 1.5;
+  }
+
+  .ph-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 8px;
+    letter-spacing: 0.2px;
+  }
+
+  .ph-btn-primary { background: var(--sage); color: white; }
+  .ph-btn-secondary { background: var(--sage-pale); color: var(--sage); }
+  .ph-btn-accent { background: var(--accent); color: white; }
+
+  .ph-divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+  .ph-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-weight: 500;
+    margin-right: 4px;
+    margin-bottom: 4px;
+  }
+
+  .tag-sage { background: var(--sage-pale); color: var(--sage); }
+  .tag-accent { background: var(--accent-light); color: var(--accent); }
+
+  /* AUTOCOMPLETE DROPDOWN */
+  .autocomplete-wrap { position: relative; margin-bottom: 16px; }
+
+  .autocomplete-input {
+    width: 100%;
+    background: var(--cream);
+    border: 1.5px solid var(--sage);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--charcoal);
+    outline: none;
+  }
+
+  .autocomplete-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    z-index: 10;
+  }
+
+  .autocomplete-item {
+    padding: 11px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .autocomplete-item:last-child { border-bottom: none; }
+  .autocomplete-item:hover, .autocomplete-item.selected { background: var(--sage-pale); }
+
+  .autocomplete-item strong { color: var(--sage); font-weight: 600; }
+  .autocomplete-item span { color: var(--mid); font-size: 11px; display: block; margin-top: 1px; }
+
+  /* PATIENT CARD */
+  .patient-input-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .input-field {
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--charcoal);
+    outline: none;
+    width: 100%;
+  }
+
+  .input-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--light);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .input-group { margin-bottom: 12px; }
+
+  /* PRODUCT PILL */
+  .product-selected {
+    background: var(--sage-pale);
+    border: 1.5px solid var(--sage);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+
+  .product-selected-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sage);
+    margin-bottom: 2px;
+  }
+
+  .product-selected-detail {
+    font-size: 11px;
+    color: var(--sage-light);
+  }
+
+  /* WHATSAPP BUBBLE */
+  .wa-screen {
+    background: #e5ddd5;
+    min-height: 500px;
+    border-radius: 0;
+    padding: 16px 12px;
+  }
+
+  .wa-header {
+    background: #075e54;
+    margin: -20px -20px 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .wa-back { color: white; font-size: 16px; }
+
+  .wa-avatar {
+    width: 34px;
+    height: 34px;
+    background: var(--sage-pale);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .wa-name { font-size: 14px; font-weight: 600; color: white; }
+  .wa-status { font-size: 11px; color: rgba(255,255,255,0.7); }
+
+  .wa-bubble {
+    background: white;
+    border-radius: 0 12px 12px 12px;
+    padding: 14px;
+    max-width: 88%;
+    margin-bottom: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .wa-bubble-text {
+    font-size: 12px;
+    color: var(--charcoal);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .wa-product-card {
+    background: var(--sage-pale);
+    border-radius: 10px;
+    padding: 12px;
+    border-left: 3px solid var(--sage);
+  }
+
+  .wa-product-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sage);
+    margin-bottom: 4px;
+  }
+
+  .wa-product-detail {
+    font-size: 11px;
+    color: var(--mid);
+    line-height: 1.5;
+  }
+
+  .wa-cta {
+    background: var(--sage);
+    color: white;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .wa-time { font-size: 10px; color: var(--light); text-align: right; margin-top: 4px; }
+
+  /* PRODUCT OPTIONS */
+  .option-card {
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .option-card.recommended {
+    border-color: var(--sage);
+    background: var(--sage-pale);
+  }
+
+  .option-img {
+    width: 44px;
+    height: 44px;
+    background: white;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+
+  .option-info { flex: 1; }
+
+  .option-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--charcoal);
+    margin-bottom: 2px;
+  }
+
+  .option-brand { font-size: 11px; color: var(--light); margin-bottom: 4px; }
+
+  .option-price {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--sage);
+  }
+
+  .rec-badge {
+    font-size: 9px;
+    background: var(--sage);
+    color: white;
+    padding: 2px 7px;
+    border-radius: 100px;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 4px;
+    letter-spacing: 0.3px;
+  }
+
+  /* CONFIRM SCREEN */
+  .confirm-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--sage-pale);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin: 16px auto 16px;
+  }
+
+  .confirm-title {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--charcoal);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .confirm-sub {
+    font-size: 12px;
+    color: var(--light);
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .confirm-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .confirm-row-label { color: var(--light); }
+  .confirm-row-value { color: var(--charcoal); font-weight: 500; text-align: right; max-width: 60%; }
+
+  /* HISTORY */
+  .hist-item {
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .hist-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--sage-pale);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .hist-info { flex: 1; }
+  .hist-name { font-size: 13px; font-weight: 600; color: var(--charcoal); margin-bottom: 2px; }
+  .hist-detail { font-size: 11px; color: var(--mid); margin-bottom: 6px; }
+  .hist-meta { font-size: 10px; color: var(--light); }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+
+  .stat-number {
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--sage);
+    margin-bottom: 2px;
+  }
+
+  .stat-label { font-size: 10px; color: var(--light); letter-spacing: 0.3px; }
+
+  /* REORDER BANNER */
+  .reorder-banner {
+    background: linear-gradient(135deg, var(--sage) 0%, var(--sage-light) 100%);
+    border-radius: 16px;
+    padding: 16px;
+    color: white;
+    margin-bottom: 16px;
+  }
+
+  .reorder-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .reorder-sub { font-size: 11px; opacity: 0.85; margin-bottom: 12px; line-height: 1.4; }
+  .reorder-btn {
+    background: white;
+    color: var(--sage);
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-block;
+    cursor: pointer;
+  }
+
+  /* DESKTOP STYLES */
+  .desk-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .desk-logo {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--sage);
+  }
+
+  .desk-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--mid);
+  }
+
+  .desk-avatar {
+    width: 36px;
+    height: 36px;
+    background: var(--sage-pale);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .desk-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--charcoal);
+    margin-bottom: 4px;
+  }
+
+  .desk-sub { font-size: 13px; color: var(--light); margin-bottom: 24px; }
+
+  .desk-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .desk-input {
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--charcoal);
+    outline: none;
+    width: 100%;
+  }
+
+  .desk-input:focus { border-color: var(--sage); }
+
+  .desk-input-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--mid);
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+
+  .desk-input-group { margin-bottom: 14px; }
+
+  .desk-autocomplete {
+    background: white;
+    border: 1.5px solid var(--sage);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--sage);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+
+  .desk-dropdown {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    margin-bottom: 14px;
+  }
+
+  .desk-dropdown-item {
+    padding: 12px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .desk-dropdown-item:last-child { border-bottom: none; }
+  .desk-dropdown-item.active { background: var(--sage-pale); }
+  .desk-dropdown-item-name { font-weight: 500; color: var(--charcoal); }
+  .desk-dropdown-item-detail { font-size: 11px; color: var(--light); }
+
+  .desk-send-btn {
+    background: var(--sage);
+    color: white;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .desk-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .desk-stat {
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .desk-stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--sage);
+    margin-bottom: 4px;
+  }
+
+  .desk-stat-label { font-size: 11px; color: var(--light); }
+
+  .desk-hist-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .desk-hist-item:last-child { border-bottom: none; }
+
+  .desk-hist-dot {
+    width: 38px;
+    height: 38px;
+    background: var(--sage-pale);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .desk-hist-name { font-weight: 500; color: var(--charcoal); margin-bottom: 2px; }
+  .desk-hist-detail { font-size: 11px; color: var(--light); }
+  .desk-hist-badge { margin-left: auto; }
+
+  /* SECTION DIVIDER */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 20px 0 16px;
+  }
+
+  .section-divider-line { flex: 1; height: 1px; background: var(--border); }
+  .section-divider-label { font-size: 10px; font-weight: 600; color: var(--light); letter-spacing: 1px; text-transform: uppercase; }
+
+  @media (max-width: 700px) {
+    .phone-wrap { flex-direction: column; align-items: center; }
+    .desc-panel { max-width: 320px; }
+    .progress-steps { flex-wrap: wrap; gap: 8px; }
+    .progress-steps::before { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGO -->
+<div class="nav">
+  <div class="logo">prescreve<span>.</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchView('medico')">Médico</button>
+    <button class="nav-tab" onclick="switchView('paciente')">Paciente</button>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-bar">
+  <div class="progress-steps" id="progressSteps"></div>
+</div>
+
+<!-- SCREENS -->
+<div class="screen-area" id="screenArea"></div>
+
+<!-- NAV BUTTONS -->
+<div class="screen-nav">
+  <button class="btn-prev" onclick="prevScreen()">← Anterior</button>
+  <span class="screen-counter" id="counter">1 / 7</span>
+  <button class="btn-next" onclick="nextScreen()">Próxima →</button>
+</div>
+
+<script>
+const screens = {
+  medico: [
+    {
+      id: 'med-1',
+      label: 'MÉDICO · TELA 1',
+      title: 'Login simples,\nsem burocracia',
+      desc: 'O médico acessa com CRM e senha. Sem certificado digital, sem autenticação complexa. Em 10 segundos está dentro.',
+      features: [
+        'Login com CRM ou e-mail',
+        'Sem certificado ICP-Brasil necessário',
+        'Acesso via celular ou computador',
+        'Sessão salva por 30 dias'
+      ],
+      type: 'phone',
+      render: () => `
+        <div class="phone-content">
+          <div style="text-align:center; padding: 20px 0 28px;">
+            <div style="font-family:'Fraunces',serif; font-size:28px; font-weight:600; color:var(--sage); margin-bottom:4px;">prescreve<span style="color:var(--accent)">.</span></div>
+            <div style="font-size:11px; color:var(--light);">para médicos</div>
+          </div>
+          <div class="input-group">
+            <div class="input-label">CRM ou E-mail</div>
+            <div class="input-field" style="background:var(--cream); display:flex; align-items:center; color:var(--mid);">dra.camila@gmail.com</div>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Senha</div>
+            <div class="input-field" style="background:var(--cream); color:var(--mid); letter-spacing:4px;">••••••••</div>
+          </div>
+          <div class="ph-btn ph-btn-primary" style="margin-top:20px;">Entrar</div>
+          <div style="text-align:center; font-size:11px; color:var(--light); margin-top:14px;">Primeiro acesso? <span style="color:var(--sage); font-weight:600;">Criar conta</span></div>
+          <div class="ph-divider"></div>
+          <div style="text-align:center; font-size:10px; color:var(--light); line-height:1.6;">Plataforma para recomendação de suplementos,<br>dermocosméticos e produtos sem receita.</div>
+        </div>
+      `
+    },
+    {
+      id: 'med-2',
+      label: 'MÉDICO · TELA 2',
+      title: 'Busca com\nautofill inteligente',
+      desc: 'O médico digita 3 letras e o sistema completa com produto, marca, dosagem e apresentação. Em 30 segundos a recomendação está pronta.',
+      features: [
+        'Autofill por nome genérico ou marca',
+        'Catálogo curado por especialidade',
+        'Protocolos salvos pelo médico',
+        'Histórico dos produtos mais usados'
+      ],
+      type: 'desktop',
+      render: () => `
+        <div class="desktop-content">
+          <div class="desk-header">
+            <div class="desk-logo">prescreve<span style="color:var(--accent)">.</span></div>
+            <div class="desk-user"><div class="desk-avatar">👩‍⚕️</div> Dra. Camila Souza</div>
+          </div>
+          <div class="desk-title">Nova Recomendação</div>
+          <div class="desk-sub">Preencha os dados do paciente e do produto</div>
+          <div class="desk-form-row">
+            <div>
+              <div class="desk-input-label">Nome do Paciente</div>
+              <div class="desk-input" style="color:var(--charcoal);">Maria Oliveira</div>
+            </div>
+            <div>
+              <div class="desk-input-label">WhatsApp</div>
+              <div class="desk-input" style="color:var(--charcoal);">(11) 99999-1234</div>
+            </div>
+          </div>
+          <div class="desk-input-group">
+            <div class="desk-input-label">Produto recomendado</div>
+            <div class="desk-autocomplete">🔍 <span style="color:var(--sage-light)">mino...</span></div>
+            <div class="desk-dropdown">
+              <div class="desk-dropdown-item active">
+                <div><div class="desk-dropdown-item-name">Minoxidil 5% — Kirkland 60ml</div><div class="desk-dropdown-item-detail">Uso tópico · Queda capilar</div></div>
+                <div style="font-size:11px;color:var(--sage);font-weight:600;">★ Favorito</div>
+              </div>
+              <div class="desk-dropdown-item">
+                <div><div class="desk-dropdown-item-name">Minoxidil 5% — Regaine 60ml</div><div class="desk-dropdown-item-detail">Uso tópico · Queda capilar</div></div>
+              </div>
+              <div class="desk-dropdown-item">
+                <div><div class="desk-dropdown-item-name">Minoxidil 2% — Kirkland 60ml</div><div class="desk-dropdown-item-detail">Uso tópico · Versão feminina</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="desk-form-row">
+            <div>
+              <div class="desk-input-label">Frequência de uso</div>
+              <div class="desk-input" style="color:var(--charcoal);">2x ao dia</div>
+            </div>
+            <div>
+              <div class="desk-input-label">Duração do tratamento</div>
+              <div class="desk-input" style="color:var(--charcoal);">3 meses</div>
+            </div>
+          </div>
+          <div class="desk-input-group">
+            <div class="desk-input-label">Observações (opcional)</div>
+            <div class="desk-input" style="color:var(--mid);">Evitar molhar a região por 4h após aplicação...</div>
+          </div>
+        </div>
+      `
+    },
+    {
+      id: 'med-3',
+      label: 'MÉDICO · TELA 3',
+      title: 'Confirma e\nenvia em 1 clique',
+      desc: 'O médico vê o resumo da recomendação antes de enviar. O paciente recebe instantaneamente via WhatsApp.',
+      features: [
+        'Resumo visual antes do envio',
+        'Envio por WhatsApp automático',
+        'Confirmação de entrega',
+        'Possibilidade de adicionar mais produtos'
+      ],
+      type: 'desktop',
+      render: () => `
+        <div class="desktop-content">
+          <div class="desk-header">
+            <div class="desk-logo">prescreve<span style="color:var(--accent)">.</span></div>
+            <div class="desk-user"><div class="desk-avatar">👩‍⚕️</div> Dra. Camila Souza</div>
+          </div>
+          <div class="desk-title">Confirmar Envio</div>
+          <div class="desk-sub">Revise antes de enviar para a paciente</div>
+          <div style="background:var(--cream); border-radius:14px; padding:20px; border:1px solid var(--border); margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+              <div>
+                <div style="font-size:11px; color:var(--light); margin-bottom:2px;">PACIENTE</div>
+                <div style="font-size:15px; font-weight:600; color:var(--charcoal);">Maria Oliveira</div>
+                <div style="font-size:12px; color:var(--mid);">(11) 99999-1234</div>
+              </div>
+              <div style="background:var(--sage-pale); border-radius:10px; padding:8px 14px; text-align:center;">
+                <div style="font-size:10px; color:var(--sage); font-weight:600; letter-spacing:0.5px;">ENVIANDO POR</div>
+                <div style="font-size:13px; color:var(--sage); font-weight:700;">WhatsApp</div>
+              </div>
+            </div>
+            <div style="background:white; border-radius:12px; padding:16px; border:1.5px solid var(--sage);">
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+                <div style="font-size:22px;">💊</div>
+                <div>
+                  <div style="font-size:14px; font-weight:700; color:var(--sage);">Minoxidil 5% — Kirkland</div>
+                  <div style="font-size:11px; color:var(--mid);">Uso tópico · 60ml</div>
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+                <div style="background:var(--sage-pale); border-radius:8px; padding:8px 10px;"><span style="color:var(--light); font-size:10px;">FREQUÊNCIA</span><br><strong style="color:var(--sage);">2x ao dia</strong></div>
+                <div style="background:var(--sage-pale); border-radius:8px; padding:8px 10px;"><span style="color:var(--light); font-size:10px;">DURAÇÃO</span><br><strong style="color:var(--sage);">3 meses</strong></div>
+              </div>
+              <div style="margin-top:10px; font-size:11px; color:var(--mid); background:var(--accent-light); border-radius:8px; padding:8px 10px;">📝 Evitar molhar a região por 4h após a aplicação</div>
+            </div>
+          </div>
+          <button class="desk-send-btn">📤 Enviar para Maria agora</button>
+          <div style="text-align:center; font-size:11px; color:var(--light); margin-top:12px;">+ Adicionar outro produto</div>
+        </div>
+      `
+    },
+    {
+      id: 'med-4',
+      label: 'MÉDICO · TELA 4',
+      title: 'Histórico e\ndashboard',
+      desc: 'O médico acompanha todas as recomendações enviadas e vê quais pacientes compraram. Dados de aderência em tempo real.',
+      features: [
+        'Taxa de conversão por produto',
+        'Histórico completo de envios',
+        'Alerta de paciente que não comprou',
+        'Analytics por especialidade'
+      ],
+      type: 'desktop',
+      render: () => `
+        <div class="desktop-content">
+          <div class="desk-header">
+            <div class="desk-logo">prescreve<span style="color:var(--accent)">.</span></div>
+            <div class="desk-user"><div class="desk-avatar">👩‍⚕️</div> Dra. Camila Souza</div>
+          </div>
+          <div class="desk-stats">
+            <div class="desk-stat">
+              <div class="desk-stat-num">47</div>
+              <div class="desk-stat-label">Recomendações este mês</div>
+            </div>
+            <div class="desk-stat">
+              <div class="desk-stat-num">68<span style="font-size:16px;">%</span></div>
+              <div class="desk-stat-label">Taxa de conversão</div>
+            </div>
+            <div class="desk-stat">
+              <div class="desk-stat-num">32</div>
+              <div class="desk-stat-label">Pacientes compraram</div>
+            </div>
+          </div>
+          <div style="font-size:14px; font-weight:600; color:var(--charcoal); margin-bottom:14px;">Últimas recomendações</div>
+          <div class="desk-hist-item">
+            <div class="desk-hist-dot">💊</div>
+            <div><div class="desk-hist-name">Maria Oliveira</div><div class="desk-hist-detail">Minoxidil 5% Kirkland · há 2h</div></div>
+            <div class="desk-hist-badge"><span class="ph-card-badge badge-orange">Aguardando</span></div>
+          </div>
+          <div class="desk-hist-item">
+            <div class="desk-hist-dot">🧴</div>
+            <div><div class="desk-hist-name">Ana Paula Lima</div><div class="desk-hist-detail">Vitamina C 1000mg · ontem</div></div>
+            <div class="desk-hist-badge"><span class="ph-card-badge badge-green">Comprou ✓</span></div>
+          </div>
+          <div class="desk-hist-item">
+            <div class="desk-hist-dot">☀️</div>
+            <div><div class="desk-hist-name">Fernanda Reis</div><div class="desk-hist-detail">Protetor Solar FPS 70 · há 2 dias</div></div>
+            <div class="desk-hist-badge"><span class="ph-card-badge badge-green">Comprou ✓</span></div>
+          </div>
+          <div class="desk-hist-item">
+            <div class="desk-hist-dot">💊</div>
+            <div><div class="desk-hist-name">Carlos Mendes</div><div class="desk-hist-detail">Ômega 3 · há 3 dias</div></div>
+            <div class="desk-hist-badge"><span class="ph-card-badge badge-blue">Recompra →</span></div>
+          </div>
+        </div>
+      `
+    }
+  ],
+  paciente: [
+    {
+      id: 'pac-1',
+      label: 'PACIENTE · TELA 1',
+      title: 'Recebe tudo no\nWhatsApp',
+      desc: 'O paciente não precisa baixar nenhum app. Recebe um link pelo WhatsApp, clica e já vê tudo organizado no celular.',
+      features: [
+        'Sem download de app necessário',
+        'Funciona em qualquer celular',
+        'Link protegido e seguro',
+        'Acesso a qualquer momento'
+      ],
+      type: 'phone',
+      render: () => `
+        <div class="wa-screen" style="margin:-20px -20px; padding:0; min-height:580px;">
+          <div class="wa-header">
+            <div class="wa-back">←</div>
+            <div class="wa-avatar">💊</div>
+            <div>
+              <div class="wa-name">prescreve.</div>
+              <div class="wa-status">online agora</div>
+            </div>
+          </div>
+          <div style="padding:16px 12px;">
+            <div style="text-align:center; font-size:10px; color:#888; margin-bottom:14px; background:rgba(255,255,255,0.6); border-radius:100px; padding:4px 12px; display:inline-block;">Hoje · 14h32</div>
+            <div class="wa-bubble">
+              <div class="wa-bubble-text">Olá, Maria! 👋<br><br>A <strong>Dra. Camila Souza</strong> acabou de enviar uma recomendação de produto para você.</div>
+              <div class="wa-product-card">
+                <div class="wa-product-name">💊 Minoxidil 5% — Kirkland</div>
+                <div class="wa-product-detail">
+                  <strong>Frequência:</strong> 2x ao dia<br>
+                  <strong>Duração:</strong> 3 meses<br>
+                  <strong>Obs:</strong> Evitar molhar por 4h
+                </div>
+              </div>
+              <div class="wa-cta">🛒 Ver opções de compra →</div>
+              <div class="wa-time">14:32 ✓✓</div>
+            </div>
+          </div>
+        </div>
+      `
+    },
+    {
+      id: 'pac-2',
+      label: 'PACIENTE · TELA 2',
+      title: 'Marca recomendada\n+ alternativas',
+      desc: 'O paciente vê primeiro o produto exato que o médico indicou. Abaixo, alternativas com mesmo efeito em preços diferentes.',
+      features: [
+        'Produto recomendado em destaque',
+        'Alternativas por faixa de preço',
+        'Link direto para plataformas parceiras',
+        'Sem cadastro necessário para comprar'
+      ],
+      type: 'phone',
+      render: () => `
+        <div class="phone-content">
+          <div class="ph-header">
+            <div style="font-size:13px; color:var(--mid);">← voltar</div>
+            <div class="ph-logo">prescreve<span style="color:var(--accent)">.</span></div>
+            <div style="width:24px;"></div>
+          </div>
+          <div style="font-family:'Fraunces',serif; font-size:18px; font-weight:600; color:var(--charcoal); margin-bottom:4px; line-height:1.2;">Recomendação da<br>Dra. Camila</div>
+          <div style="font-size:11px; color:var(--light); margin-bottom:18px;">Minoxidil 5% · 2x ao dia · 3 meses</div>
+          
+          <div class="ph-section-label">Recomendado pelo médico</div>
+          <div class="option-card recommended">
+            <div class="option-img">🧴</div>
+            <div class="option-info">
+              <div class="rec-badge">✓ Recomendado</div>
+              <div class="option-name">Kirkland Minoxidil 5%</div>
+              <div class="option-brand">60ml · Uso tópico</div>
+              <div class="option-price">R$ 74,90</div>
+            </div>
+          </div>
+
+          <div class="section-divider">
+            <div class="section-divider-line"></div>
+            <div class="section-divider-label">outras opções</div>
+            <div class="section-divider-line"></div>
+          </div>
+
+          <div class="option-card">
+            <div class="option-img">🧴</div>
+            <div class="option-info">
+              <div class="option-name">Regaine Minoxidil 5%</div>
+              <div class="option-brand">60ml · Uso tópico</div>
+              <div class="option-price">R$ 89,90</div>
+            </div>
+          </div>
+          <div class="option-card">
+            <div class="option-img">🧴</div>
+            <div class="option-info">
+              <div class="option-name">Minoxidil Genérico 5%</div>
+              <div class="option-brand">60ml · Uso tópico</div>
+              <div class="option-price">R$ 52,00</div>
+            </div>
+          </div>
+          <div class="ph-btn ph-btn-primary" style="margin-top:8px;">Comprar Kirkland · R$74,90</div>
+        </div>
+      `
+    },
+    {
+      id: 'pac-3',
+      label: 'PACIENTE · TELA 3',
+      title: 'Pedido confirmado\ne histórico',
+      desc: 'Após comprar, o paciente tem o histórico completo dos tratamentos. Quando o prazo acabar, recebe lembrete de recompra automático.',
+      features: [
+        'Confirmação imediata',
+        'Histórico de todos os tratamentos',
+        'Lembrete de recompra no prazo certo',
+        'Instruções sempre acessíveis'
+      ],
+      type: 'phone',
+      render: () => `
+        <div class="phone-content">
+          <div class="ph-header">
+            <div class="ph-logo">prescreve<span style="color:var(--accent)">.</span></div>
+            <div class="ph-avatar">👤</div>
+          </div>
+
+          <div class="reorder-banner">
+            <div class="reorder-title">⏰ Hora de renovar!</div>
+            <div class="reorder-sub">Seu tratamento com Minoxidil<br>continua por mais 2 meses.</div>
+            <div class="reorder-btn">Comprar novamente →</div>
+          </div>
+
+          <div class="ph-section-label">Tratamentos ativos</div>
+          <div class="hist-item">
+            <div class="hist-dot">🧴</div>
+            <div class="hist-info">
+              <div class="hist-name">Minoxidil 5% — Kirkland</div>
+              <div class="hist-detail">Dra. Camila Souza · Dermatologia</div>
+              <div style="margin:4px 0;"><span class="ph-tag tag-sage">2x ao dia</span><span class="ph-tag tag-accent">3 meses</span></div>
+              <div class="hist-meta">Iniciado em 10 jan · 25 dias restantes</div>
+            </div>
+          </div>
+
+          <div class="ph-section-label" style="margin-top:14px;">Histórico</div>
+          <div class="hist-item">
+            <div class="hist-dot">☀️</div>
+            <div class="hist-info">
+              <div class="hist-name">Protetor Solar FPS 70</div>
+              <div class="hist-detail">Dra. Camila Souza · nov 2024</div>
+              <div class="hist-meta"><span class="ph-card-badge badge-green" style="font-size:9px;">Concluído ✓</span></div>
+            </div>
+          </div>
+          <div class="hist-item">
+            <div class="hist-dot">💊</div>
+            <div class="hist-info">
+              <div class="hist-name">Vitamina D 2000UI</div>
+              <div class="hist-detail">Dr. Paulo Lima · Nutrologia · out 2024</div>
+              <div class="hist-meta"><span class="ph-card-badge badge-green" style="font-size:9px;">Concluído ✓</span></div>
+            </div>
+          </div>
+        </div>
+      `
+    }
+  ]
+};
+
+let currentView = 'medico';
+let currentIndex = 0;
+
+function getAllScreens() {
+  return [...screens.medico, ...screens.paciente];
+}
+
+function switchView(view) {
+  currentView = view;
+  currentIndex = view === 'medico' ? 0 : screens.medico.length;
+  document.querySelectorAll('.nav-tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && view === 'medico') || (i === 1 && view === 'paciente'));
+  });
+  renderScreen();
+}
+
+function renderProgress() {
+  const all = getAllScreens();
+  const steps = document.getElementById('progressSteps');
+  steps.innerHTML = all.map((s, i) => `
+    <div class="step ${i === currentIndex ? 'active' : i < currentIndex ? 'done' : ''}" onclick="goTo(${i})">
+      <div class="step-dot">${i < currentIndex ? '✓' : i + 1}</div>
+      <div class="step-label">${s.label.replace(' · ', '\n')}</div>
+    </div>
+  `).join('');
+}
+
+function renderScreen() {
+  const all = getAllScreens();
+  const s = all[currentIndex];
+  const area = document.getElementById('screenArea');
+  const counter = document.getElementById('counter');
+  counter.textContent = `${currentIndex + 1} / ${all.length}`;
+
+  const mockup = s.type === 'phone'
+    ? `<div class="phone"><div class="phone-notch"></div>${s.render()}</div>`
+    : `<div class="desktop"><div class="desktop-bar"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div><div class="url-bar">app.prescreve.com.br</div></div>${s.render()}</div>`;
+
+  area.innerHTML = `
+    <div class="phone-wrap">
+      ${mockup}
+      <div class="desc-panel">
+        <div class="screen-label">${s.label}</div>
+        <div class="screen-title">${s.title.replace('\n', '<br>')}</div>
+        <div class="screen-desc">${s.desc}</div>
+        <ul class="feature-list">
+          ${s.features.map(f => `<li><div class="fi">✓</div>${f}</li>`).join('')}
+        </ul>
+      </div>
+    </div>
+  `;
+
+  renderProgress();
+}
+
+function nextScreen() {
+  const all = getAllScreens();
+  if (currentIndex < all.length - 1) {
+    currentIndex++;
+    renderScreen();
+  }
+}
+
+function prevScreen() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderScreen();
+  }
+}
+
+function goTo(i) {
+  currentIndex = i;
+  renderScreen();
+}
+
+renderScreen();
+</script>
+</body>
+</html>
